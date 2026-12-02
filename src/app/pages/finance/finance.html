@@ -1,12 +1,278 @@
-<section class="finance-page"><header class="page-topbar"><div><p class="eyebrow">Equipment / Finance</p><h1>Studio Finance</h1><p class="page-intro">Track what you earn, what you spend, and how the studio is growing.</p></div></header>
-  <div class="summary-grid" [formGroup]="summaryForm">
-    <div class="summary-card income"><div class="summary-card-heading"><span>Total earned</span><button type="button" (click)="editEarned()" aria-label="Edit completed order prices">Edit</button></div><strong>{{ summary.completedRevenue | currency:'TND':'symbol':'1.0-2' }}</strong><small>Sum of completed order prices</small></div>
-    <div class="summary-card expense"><div class="summary-card-heading"><span>Total spent</span><button type="button" (click)="editSummary('expenses')" aria-label="Edit total spent">Edit</button></div><strong>{{ summary.expenses | currency:'TND':'symbol':'1.0-2' }}</strong><small>Filament, delivery, tools...</small><label *ngIf="editingSummaryField === 'expenses'" class="summary-editor">Amount<input type="number" min="0" step="0.01" formControlName="expenses"></label></div>
-    <div class="summary-card balance"><div class="summary-card-heading"><span>Money we have</span><button type="button" (click)="editSummary('balance')" aria-label="Edit money we have">Edit</button></div><strong>{{ summary.balance | currency:'TND':'symbol':'1.0-2' }}</strong><small>Current cash balance</small><label *ngIf="editingSummaryField === 'balance'" class="summary-editor">Amount<input type="number" step="0.01" formControlName="balance"></label></div>
+<section class="finance-page">
+  <header class="finance-header">
+    <div class="finance-heading">
+      <p class="finance-eyebrow">Studio operations / Finance</p>
+      <h1>Finance overview</h1>
+      <p>Understand your cash position, follow transactions, and keep the books current.</p>
+    </div>
+    <div class="finance-header__actions">
+      <div class="finance-date">
+        <span>Today</span>
+        <strong>{{ todayDate | date:'EEE, MMM d' }}</strong>
+      </div>
+      <a class="finance-button finance-button--primary" href="#transaction-entry-form">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Record transaction
+      </a>
+    </div>
+  </header>
+
+  <p *ngIf="errorMessage" class="finance-notice finance-notice--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="finance-notice finance-notice--success" role="status">{{ successMessage }}</p>
+
+  <section class="finance-metrics" [formGroup]="summaryForm" aria-label="Finance summary">
+    <article class="finance-metric finance-metric--balance">
+      <div class="finance-metric__top">
+        <span class="finance-metric__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+        </span>
+        <span class="finance-metric__tag">Cash position</span>
+        <button type="button" class="finance-text-button" (click)="editSummary('balance')">Reconcile</button>
+      </div>
+      <p class="finance-metric__label">Available balance</p>
+      <p class="finance-metric__value">
+        <span>{{ loadingSummary ? '—' : (summary.balance | number:'1.0-2') }}</span><small>TND</small>
+      </p>
+      <small class="finance-metric__note">Current studio balance</small>
+      <label *ngIf="editingSummaryField === 'balance'" class="finance-inline-editor" for="finance-balance">
+        Updated balance
+        <span><input id="finance-balance" type="number" step="0.01" formControlName="balance"><small>TND</small></span>
+      </label>
+    </article>
+
+    <article class="finance-metric">
+      <div class="finance-metric__top">
+        <span class="finance-metric__icon finance-metric__icon--income" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M4 20h16"/></svg>
+        </span>
+        <span class="finance-metric__tag">All time</span>
+        <button type="button" class="finance-text-button" (click)="editSummary('income')">Adjust</button>
+      </div>
+      <p class="finance-metric__label">Total income</p>
+      <p class="finance-metric__value">
+        <span>{{ loadingSummary ? '—' : (summary.income | number:'1.0-2') }}</span><small>TND</small>
+      </p>
+      <small class="finance-metric__note">Completed sales and other income</small>
+      <label *ngIf="editingSummaryField === 'income'" class="finance-inline-editor" for="finance-income">
+        Updated income
+        <span><input id="finance-income" type="number" min="0" step="0.01" formControlName="income"><small>TND</small></span>
+      </label>
+    </article>
+
+    <article class="finance-metric">
+      <div class="finance-metric__top">
+        <span class="finance-metric__icon finance-metric__icon--sales" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+        </span>
+        <span class="finance-metric__tag">Completed orders</span>
+        <button type="button" class="finance-text-button" (click)="editEarned()" [disabled]="loadingOrders || completedOrders.length === 0" aria-label="Edit completed order prices">Edit prices</button>
+      </div>
+      <p class="finance-metric__label">Order revenue</p>
+      <p class="finance-metric__value">
+        <span>{{ loadingSummary ? '—' : (summary.completedRevenue | number:'1.0-2') }}</span><small>TND</small>
+      </p>
+      <small class="finance-metric__note">{{ completedOrders.length }} completed {{ completedOrders.length === 1 ? 'order' : 'orders' }}</small>
+    </article>
+
+    <article class="finance-metric">
+      <div class="finance-metric__top">
+        <span class="finance-metric__icon finance-metric__icon--expense" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/><path d="M4 4h16"/></svg>
+        </span>
+        <span class="finance-metric__tag">All time</span>
+        <button type="button" class="finance-text-button" (click)="editSummary('expenses')">Adjust</button>
+      </div>
+      <p class="finance-metric__label">Total expenses</p>
+      <p class="finance-metric__value">
+        <span>{{ loadingSummary ? '—' : (summary.expenses | number:'1.0-2') }}</span><small>TND</small>
+      </p>
+      <small class="finance-metric__note">Recorded studio costs</small>
+      <label *ngIf="editingSummaryField === 'expenses'" class="finance-inline-editor" for="finance-expenses">
+        Updated expenses
+        <span><input id="finance-expenses" type="number" min="0" step="0.01" formControlName="expenses"><small>TND</small></span>
+      </label>
+    </article>
+  </section>
+
+  <div *ngIf="editingSummary" class="finance-edit-actions">
+    <button type="button" class="finance-button finance-button--secondary" (click)="cancelSummaryEdit()">Cancel</button>
+    <button type="button" class="finance-button finance-button--primary" (click)="saveSummary()" [disabled]="isSaving || summaryForm.invalid">
+      {{ isSaving ? 'Saving...' : 'Save totals' }}
+    </button>
   </div>
-  <div *ngIf="editingSummary" class="summary-actions"><button type="button" class="secondary" (click)="cancelSummaryEdit()">Cancel</button><button type="button" class="primary compact" (click)="saveSummary()">{{ isSaving ? 'Saving...' : 'Save totals' }}</button></div>
-  <section *ngIf="editingEarned" class="earned-editor"><div><h2>Edit completed order prices</h2><p>Total earned always equals the sum of these completed orders.</p></div><div class="earned-order" *ngFor="let order of completedOrders"><span>#{{ order.orderId }} · {{ order.firstName }} {{ order.lastName }}</span><input type="number" min="0" step="0.01" [(ngModel)]="order.price"></div><div class="summary-actions"><button type="button" class="secondary" (click)="cancelEarnedEdit()">Cancel</button><button type="button" class="primary compact" (click)="saveEarned()">{{ isSaving ? 'Saving...' : 'Save prices' }}</button></div></section>
-  <div class="finance-layout"><section class="finance-form"><h2>Add transaction</h2><p>Record income or an expense.</p><form [formGroup]="form" (ngSubmit)="save()"><div class="toggle"><label><input type="radio" formControlName="type" value="INCOME"> Money in</label><label><input type="radio" formControlName="type" value="EXPENSE"> Money out</label></div><label>Category<input formControlName="category" placeholder="Sales, filament, delivery"></label><label>What was it for?<input formControlName="description" placeholder="Describe the transaction"></label><div class="field-row"><label>Amount<input type="number" min="0" step="0.01" formControlName="amount"></label><label>Date<input type="date" formControlName="entryDate"></label></div><button class="primary" type="submit" [disabled]="isSaving">{{ isSaving ? 'Saving...' : 'Add transaction' }}</button></form></section>
-    <section class="ledger"><div class="growth-heading"><div><h2>Money growth</h2><p>Accumulated balance from completed orders and recorded transactions.</p></div><span *ngIf="growth.length">{{ growth[growth.length - 1].balance | currency:'TND':'symbol':'1.0-2' }}</span></div><div *ngIf="growth.length" class="growth-chart"><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Money growth chart"><polyline class="growth-area" [attr.points]="'0,100 ' + chartPoints + ' 100,100'"></polyline><polyline class="growth-line" [attr.points]="chartPoints"></polyline><circle *ngFor="let point of growth; let index = index" class="growth-dot" [attr.cx]="chartX(index)" [attr.cy]="chartY(point.balance)" r="1.8"></circle></svg><div class="growth-axis"><span>{{ growth[0].date }}</span><span>{{ growth[growth.length - 1].date }}</span></div></div><p *ngIf="!growth.length" class="empty">Add transactions or complete orders to build your finance timeline.</p><div class="ledger-row" *ngFor="let entry of entries"><div><strong>{{ entry.description }}</strong><small>{{ entry.category }} · {{ entry.entryDate }}</small></div><span [class.outgoing]="entry.type === 'EXPENSE'">{{ entry.type === 'EXPENSE' ? '-' : '+' }}{{ entry.amount | currency:'TND':'symbol':'1.0-2' }}</span><button type="button" (click)="remove(entry)" aria-label="Delete transaction">×</button></div></section></div>
-  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <section *ngIf="editingEarned" class="finance-card completed-order-editor" aria-labelledby="completed-orders-heading">
+    <header class="finance-section-heading">
+      <div>
+        <p class="finance-eyebrow">Order revenue</p>
+        <h2 id="completed-orders-heading">Completed order prices</h2>
+        <p>Changes here update the price on each completed order.</p>
+      </div>
+      <button type="button" class="finance-icon-button" aria-label="Close price editor" (click)="cancelEarnedEdit()">×</button>
+    </header>
+    <div *ngIf="completedOrders.length; else noCompletedOrders" class="completed-order-list">
+      <label *ngFor="let order of completedOrders" class="completed-order-row" [for]="'completed-price-' + order.id">
+        <span><strong>#{{ order.orderId }}</strong><small>{{ order.firstName }} {{ order.lastName }} · {{ order.orderDate | date:'MMM d, y' }}</small></span>
+        <span class="finance-input-suffix"><input [id]="'completed-price-' + order.id" type="number" min="0" step="0.01" [(ngModel)]="order.price" [ngModelOptions]="{ standalone: true }"><small>TND</small></span>
+      </label>
+    </div>
+    <ng-template #noCompletedOrders>
+      <p class="finance-empty-copy">There are no completed orders to edit yet.</p>
+    </ng-template>
+    <div class="finance-edit-actions">
+      <button type="button" class="finance-button finance-button--secondary" (click)="cancelEarnedEdit()">Cancel</button>
+      <button type="button" class="finance-button finance-button--primary" (click)="saveEarned()" [disabled]="isSaving || completedOrders.length === 0">
+        {{ isSaving ? 'Saving...' : 'Save prices' }}
+      </button>
+    </div>
+  </section>
+
+  <div class="finance-workspace">
+    <section class="finance-card cashflow-panel" aria-labelledby="cashflow-heading">
+      <header class="finance-section-heading">
+        <div>
+          <p class="finance-eyebrow">Cash flow</p>
+          <h2 id="cashflow-heading">Net activity over time</h2>
+          <p>Cumulative income minus expenses, including completed order revenue.</p>
+        </div>
+        <div class="finance-range-switch" role="group" aria-label="Cash flow chart range">
+          <button type="button" [class.is-active]="chartRange === 'SIX_MONTHS'" [attr.aria-pressed]="chartRange === 'SIX_MONTHS'" (click)="setChartRange('SIX_MONTHS')">6 months</button>
+          <button type="button" [class.is-active]="chartRange === 'ALL_TIME'" [attr.aria-pressed]="chartRange === 'ALL_TIME'" (click)="setChartRange('ALL_TIME')">All time</button>
+        </div>
+      </header>
+
+      <figure *ngIf="chartData.length; else noCashFlow" class="finance-chart">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Cumulative net income after expenses">
+          <path class="finance-chart__grid" d="M0 14H100M0 38H100M0 62H100M0 86H100"/>
+          <polyline class="finance-chart__area" [attr.points]="'0,100 ' + chartPoints + ' 100,100'"></polyline>
+          <polyline class="finance-chart__line" [attr.points]="chartPoints"></polyline>
+          <circle *ngFor="let point of chartData; let index = index" class="finance-chart__dot" [attr.cx]="chartX(index, chartData.length)" [attr.cy]="chartY(point.balance)" r="1.5">
+            <title>{{ point.date | date:'MMM d, y' }}: {{ point.balance | number:'1.0-2' }} TND</title>
+          </circle>
+        </svg>
+      </figure>
+      <ng-template #noCashFlow>
+        <div class="finance-empty-state">
+          <span class="finance-empty-state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 18V6M4 18h16M7 14l4-4 3 2 5-6"/></svg>
+          </span>
+          <strong>{{ growth.length ? 'No activity in this range' : 'Your cash flow history starts here' }}</strong>
+          <p>{{ growth.length ? 'Switch to all time to see earlier records.' : 'Add a transaction or complete an order to build your timeline.' }}</p>
+          <button *ngIf="growth.length && chartRange === 'SIX_MONTHS'" type="button" class="finance-text-button" (click)="setChartRange('ALL_TIME')">View all time</button>
+          <a *ngIf="!growth.length" href="#transaction-entry-form" class="finance-text-button">Record your first transaction</a>
+        </div>
+      </ng-template>
+      <div *ngIf="chartData.length" class="finance-chart__axis">
+        <span>{{ chartData[0].date | date:'MMM d, y' }}</span>
+        <span>{{ chartData[chartData.length - 1].date | date:'MMM d, y' }}</span>
+      </div>
+      <p class="finance-chart-note">This timeline is based on dated records and may differ from a manually reconciled balance.</p>
+    </section>
+
+    <section id="transaction-entry-form" class="finance-card transaction-form-panel" aria-labelledby="transaction-form-heading">
+      <header class="finance-section-heading">
+        <div>
+          <p class="finance-eyebrow">New record</p>
+          <h2 id="transaction-form-heading">Record a transaction</h2>
+          <p>Capture income or a studio expense.</p>
+        </div>
+      </header>
+      <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="isSaving">
+        <fieldset class="finance-type-switch">
+          <legend>Transaction type</legend>
+          <label [class.is-active]="form.controls.type.value === 'INCOME'">
+            <input type="radio" formControlName="type" value="INCOME">
+            <span aria-hidden="true">+</span> Income
+          </label>
+          <label [class.is-active]="form.controls.type.value === 'EXPENSE'">
+            <input type="radio" formControlName="type" value="EXPENSE">
+            <span aria-hidden="true">−</span> Expense
+          </label>
+        </fieldset>
+
+        <label class="finance-field">
+          <span>Category</span>
+          <input formControlName="category" placeholder="Sales, filament, delivery">
+        </label>
+        <label class="finance-field">
+          <span>Description</span>
+          <input formControlName="description" placeholder="What was this transaction for?">
+        </label>
+        <div class="finance-field-row">
+          <label class="finance-field">
+            <span>Amount</span>
+            <span class="finance-input-suffix"><input type="number" min="0" step="0.01" formControlName="amount"><small>TND</small></span>
+          </label>
+          <label class="finance-field">
+            <span>Date</span>
+            <input type="date" formControlName="entryDate">
+          </label>
+        </div>
+        <button class="finance-button finance-button--primary finance-submit" type="submit" [disabled]="form.invalid || isSaving">
+          {{ isSaving ? 'Saving...' : (form.controls.type.value === 'INCOME' ? 'Record income' : 'Record expense') }}
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <section class="finance-card transactions-panel" aria-labelledby="transactions-heading">
+    <header class="transactions-heading">
+      <div>
+        <p class="finance-eyebrow">Ledger</p>
+        <h2 id="transactions-heading">Transactions</h2>
+        <p>Search and review recorded income and expenses.</p>
+      </div>
+      <label class="transaction-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+        <input type="search" aria-label="Search transactions" placeholder="Search description or category" [ngModel]="searchQuery" (ngModelChange)="setSearchQuery($event)" [ngModelOptions]="{ standalone: true }">
+      </label>
+    </header>
+
+    <div class="transaction-toolbar">
+      <div class="finance-filter-switch" role="group" aria-label="Filter transactions">
+        <button type="button" [class.is-active]="entryFilter === 'ALL'" [attr.aria-pressed]="entryFilter === 'ALL'" (click)="setEntryFilter('ALL')">All <span>{{ entries.length }}</span></button>
+        <button type="button" [class.is-active]="entryFilter === 'INCOME'" [attr.aria-pressed]="entryFilter === 'INCOME'" (click)="setEntryFilter('INCOME')">Income <span>{{ incomeEntryCount }}</span></button>
+        <button type="button" [class.is-active]="entryFilter === 'EXPENSE'" [attr.aria-pressed]="entryFilter === 'EXPENSE'" (click)="setEntryFilter('EXPENSE')">Expenses <span>{{ expenseEntryCount }}</span></button>
+      </div>
+      <span class="transaction-count">{{ filteredEntries.length }} {{ filteredEntries.length === 1 ? 'record' : 'records' }}</span>
+    </div>
+
+    <div *ngIf="loadingEntries" class="finance-loading-state" role="status">Loading transactions...</div>
+    <ul *ngIf="!loadingEntries && paginatedEntries.length" class="transaction-list">
+      <li *ngFor="let entry of paginatedEntries" class="transaction-row">
+        <span class="transaction-icon" [class.transaction-icon--expense]="entry.type === 'EXPENSE'" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path *ngIf="entry.type === 'INCOME'" d="M12 18V6M7 11l5-5 5 5"/><path *ngIf="entry.type === 'EXPENSE'" d="M12 6v12M7 13l5 5 5-5"/></svg>
+        </span>
+        <span class="transaction-details">
+          <strong>{{ entry.description }}</strong>
+          <small><span>{{ entry.category }}</span><span>{{ entry.entryDate | date:'MMM d, y' }}</span></small>
+        </span>
+        <span class="transaction-kind" [class.transaction-kind--expense]="entry.type === 'EXPENSE'">{{ entry.type === 'INCOME' ? 'Income' : 'Expense' }}</span>
+        <span class="transaction-amount" [class.transaction-amount--expense]="entry.type === 'EXPENSE'">
+          {{ entry.type === 'INCOME' ? '+' : '−' }}{{ entry.amount | number:'1.0-2' }} <small>TND</small>
+        </span>
+        <button type="button" class="finance-icon-button transaction-delete" [attr.aria-label]="'Delete transaction: ' + entry.description" (click)="remove(entry)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </button>
+      </li>
+    </ul>
+
+    <div *ngIf="!loadingEntries && filteredEntries.length === 0 && entries.length > 0" class="finance-empty-state finance-empty-state--compact">
+      <strong>No matching transactions</strong>
+      <p>Try a different search or filter.</p>
+      <button type="button" class="finance-text-button" (click)="clearEntryFilters()">Clear filters</button>
+    </div>
+    <div *ngIf="!loadingEntries && entries.length === 0" class="finance-empty-state finance-empty-state--compact">
+      <strong>No transactions recorded</strong>
+      <p>Your income and expenses will appear here after you record them.</p>
+    </div>
+
+    <footer *ngIf="!loadingEntries && filteredEntries.length > pageSize" class="transaction-pagination">
+      <span>Page {{ currentPage }} of {{ pageCount }}</span>
+      <div>
+        <button type="button" class="finance-button finance-button--secondary" (click)="previousPage()" [disabled]="currentPage === 1">Previous</button>
+        <button type="button" class="finance-button finance-button--secondary" (click)="nextPage()" [disabled]="currentPage === pageCount">Next</button>
+      </div>
+    </footer>
+  </section>
 </section>

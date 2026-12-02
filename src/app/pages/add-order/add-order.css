@@ -214,6 +214,13 @@
   opacity: 0.6;
 }
 
+.form-validation-error {
+  margin: -4px 0 0;
+  color: #a63d34;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .submit-btn svg {
   width: 17px;
   height: 17px;
@@ -298,9 +305,7 @@
 }
 
 .model-section-heading,
-.model-line,
-.attachment-heading,
-.image-preview-row {
+.model-line {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -311,28 +316,24 @@
   margin-bottom: 12px;
 }
 
-.model-section-heading > div,
-.attachment-heading {
+.model-section-heading > div {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.model-section-heading strong,
-.attachment-heading strong {
+.model-section-heading strong {
   color: var(--ink);
   font-size: 0.8rem;
 }
 
-.model-section-heading small,
-.attachment-heading small {
+.model-section-heading small {
   color: var(--muted);
   font-size: 0.72rem;
 }
 
 .add-model-btn,
-.remove-model-btn,
-.remove-image-btn {
+.remove-model-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -358,7 +359,6 @@
 
 :host-context(html.dark-theme) .page-shell .section-heading h2,
 :host-context(html.dark-theme) .page-shell .model-section-heading strong,
-:host-context(html.dark-theme) .page-shell .attachment-heading strong,
 :host-context(html.dark-theme) .page-shell .card-header strong,
 :host-context(html.dark-theme) .page-shell .order-card .recent-customer {
   color: #f0f4f4;
@@ -366,10 +366,13 @@
 
 :host-context(html.dark-theme) .page-shell .section-heading p,
 :host-context(html.dark-theme) .page-shell .model-section-heading small,
-:host-context(html.dark-theme) .page-shell .attachment-heading small,
 :host-context(html.dark-theme) .page-shell .order-card p,
 :host-context(html.dark-theme) .page-shell .order-card small {
   color: #b8c4c6;
+}
+
+:host-context(html.dark-theme) .page-shell .form-validation-error {
+  color: #f09486;
 }
 
 :host-context(html.dark-theme) .page-shell .form-panel,
@@ -463,45 +466,6 @@
   color: #87392e;
 }
 
-.attachment-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.image-file-input {
-  max-width: 100%;
-  height: auto !important;
-  padding: 8px !important;
-  color: #46565b;
-  font-size: 0.76rem !important;
-}
-
-.image-preview-row {
-  align-items: flex-start;
-}
-
-.image-preview-list { display: flex; flex-wrap: wrap; gap: 10px; }
-
-.image-preview-row img {
-  width: 112px;
-  height: 88px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: #f8faf9;
-  object-fit: contain;
-}
-
-.model-file-input { height: auto !important; padding: 5px !important; font-size: 0.7rem !important; background: transparent !important; border: 0 !important; }
-
-.remove-image-btn {
-  min-height: 32px;
-  padding: 0 9px;
-  border-color: #ead0cb;
-  background: #fff6f4;
-  color: #87392e;
-}
-
 @media (max-width: 820px) {
   .content-grid {
     grid-template-columns: 1fr;
@@ -579,4 +543,3 @@
     max-width: 62px;
   }
 }
-.image-dropzone{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px dashed #d55c45;border-radius:12px;padding:14px;margin-top:12px;background:#fff8f4;color:#8c7368}.image-dropzone button{border:0;border-radius:8px;padding:8px 12px;background:#253746;color:#fff;font-weight:700;cursor:pointer}

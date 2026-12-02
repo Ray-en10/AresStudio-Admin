@@ -3,7 +3,7 @@ package com.ares3dstudio.backend.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,6 +37,7 @@ public class Order {
     private LocalDate orderDate;
 
     @Column(name = "order_link", columnDefinition = "TEXT")
+    @Pattern(regexp = "^https?://\\S+$", flags = Pattern.Flag.CASE_INSENSITIVE)
     private String orderLink;
 
     @Valid
@@ -47,16 +48,6 @@ public class Order {
 
     @Column(columnDefinition = "TEXT")
     private String description;
-
-    @Size(max = 4_200_000)
-    @Column(name = "image_data", columnDefinition = "TEXT")
-    private String imageData;
-
-    @ElementCollection
-    @CollectionTable(name = "order_images", joinColumns = @JoinColumn(name = "order_pk"))
-    @OrderColumn(name = "image_number")
-    @Column(name = "image_data", columnDefinition = "TEXT")
-    private List<String> imageDataList = new ArrayList<>();
 
     @Column(precision = 10, scale = 2)
     private BigDecimal price;
@@ -150,22 +141,6 @@ public class Order {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getImageData() {
-        return imageData;
-    }
-
-    public void setImageData(String imageData) {
-        this.imageData = imageData;
-    }
-
-    public List<String> getImageDataList() {
-        return imageDataList;
-    }
-
-    public void setImageDataList(List<String> imageDataList) {
-        this.imageDataList = imageDataList == null ? new ArrayList<>() : new ArrayList<>(imageDataList);
     }
 
     public BigDecimal getPrice() {

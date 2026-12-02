@@ -51,7 +51,7 @@
 
       <section class="model-section">
         <div class="model-section-heading">
-          <div><strong>Models in this order</strong><small>Add a link and quantity for each model.</small></div>
+          <div><strong>Models in this order</strong><small>Add model links here, or describe the order below.</small></div>
           <button class="add-model-btn" type="button" (click)="addOrderLine()">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Add model
@@ -60,9 +60,8 @@
         <div class="model-lines" formArrayName="orderLines">
           <div class="model-line" *ngFor="let line of orderLines.controls; let index = index" [formGroupName]="index">
             <label>
-              <span>Model link or file {{ index + 1 }}</span>
+              <span>Model link {{ index + 1 }}</span>
               <input type="text" formControlName="modelUrl" placeholder="https://example.com/model" />
-              <input class="model-file-input" type="file" (change)="onModelFileSelected($event, index)" aria-label="Upload model file" />
             </label>
             <label class="model-quantity">
               <span>Quantity</span>
@@ -77,27 +76,15 @@
 
       <div class="field-row field-row--full">
         <label>
-          <span>Order description <small>(optional)</small></span>
+          <span>Order description <small>(required if no model link is provided)</small></span>
           <textarea rows="3" formControlName="description" placeholder="Add notes about this order"></textarea>
         </label>
       </div>
 
-      <section class="attachment-section">
-        <div class="attachment-heading"><strong>Reference images</strong><small>Optional · add one or more JPG, PNG, or WebP images · up to 3 MB each</small></div>
-        <input #imageFile id="order-image" class="image-file-input" type="file" multiple accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
-        <div class="image-dropzone" (dragover)="$event.preventDefault()" (drop)="onImageDrop($event)">
-          <span>Drop or paste an image here</span>
-          <button type="button" (click)="imageFile.click()">Choose image</button>
-        </div>
-        <div *ngIf="orderForm.controls.imageData.value.length" class="image-preview-list">
-          <div *ngFor="let image of orderForm.controls.imageData.value; let index = index" class="image-preview-row">
-            <img [src]="image" [alt]="'Order reference ' + (index + 1)" />
-            <button class="remove-image-btn" type="button" (click)="removeImageAt(index, imageFile)">Remove</button>
-          </div>
-        </div>
-      </section>
+      <p *ngIf="orderForm.hasError('descriptionOrModelLinkRequired') && (orderForm.dirty || orderForm.touched)" class="form-validation-error" role="alert">
+        Add at least one model link or an order description.
+      </p>
 
- 
       <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
       <button class="submit-btn" type="submit" [disabled]="orderForm.invalid || isSaving">
         <svg *ngIf="!isSaving" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>

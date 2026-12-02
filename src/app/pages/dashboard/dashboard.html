@@ -1,67 +1,86 @@
 <section class="dashboard-page">
   <header class="dashboard-heading">
-    <div>
+    <div class="dashboard-heading__copy">
       <p class="dashboard-eyebrow">Studio overview</p>
-      <h1>Dashboard</h1>
-      <p>Orders, revenue, and supplies at a glance.</p>
+      <h1>Studio operations</h1>
+      <p>A clear view of your orders, finances, and materials.</p>
     </div>
-    <a class="new-order-link" routerLink="/add-order">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      <span>New order</span>
-    </a>
+    <div class="dashboard-heading__actions">
+      <div class="date-stamp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+        <div><span>Today</span><strong>{{ today | date:'EEE, MMM d' }}</strong></div>
+      </div>
+      <a class="new-order-link" routerLink="/add-order">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Create order</span>
+      </a>
+    </div>
   </header>
 
   <p *ngIf="ordersError" class="dashboard-error" role="alert">{{ ordersError }}</p>
 
-  <div class="stat-grid">
-    <article class="stat-card stat-card--purple">
-      <div class="stat-card__top">
-        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM3 7l2-4h14l2 4M7 12h4M7 16h7"/></svg></div>
-        <span class="metric-period">This month</span>
+  <section class="metric-grid" aria-label="Studio performance">
+    <article class="metric-card metric-card--balance">
+      <div class="metric-card__top">
+        <div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+        <span class="metric-tag">Finance</span>
       </div>
-      <div class="stat-value-row">
-        <h3>{{ moneyWeHave | number:'1.0-2' }} <small>TND</small></h3>
-      </div>
-      <p>Money we have</p>
+      <p class="metric-label">Available balance</p>
+      <p class="metric-value">{{ loadingFinance ? '—' : (moneyWeHave | number:'1.0-2') }} <small>TND</small></p>
+      <p class="metric-note">Income and completed sales, less expenses</p>
     </article>
 
-    <article class="stat-card stat-card--blue">
-      <div class="stat-card__top">
-        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></div>
-        <span class="metric-period">All time</span>
+    <article class="metric-card metric-card--orders">
+      <div class="metric-card__top">
+        <div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h10l3 3v15H4V3h3Z"/><path d="M8 11h8M8 15h8M8 7h4"/></svg></div>
+        <span class="metric-tag">All time</span>
       </div>
-      <div class="stat-value-row">
-        <h3>{{ loadingOrders ? '—' : totalOrders }}</h3>
-      </div>
-      <p>Total orders</p>
+      <p class="metric-label">Total orders</p>
+      <p class="metric-value">{{ loadingOrders ? '—' : (totalOrders | number) }}</p>
+      <p class="metric-note">Customer orders recorded</p>
     </article>
 
-    <article class="stat-card stat-card--white">
-      <div class="stat-card__top">
-        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 7v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7l8-4Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
-        <span class="metric-period metric-period--light">Needs attention</span>
+    <article class="metric-card metric-card--active">
+      <div class="metric-card__top">
+        <div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <span class="metric-tag">In progress</span>
       </div>
-      <div class="stat-value-row">
-        <h3>{{ loadingOrders ? '—' : activeOrders }}</h3>
-      </div>
-      <p>Open orders</p>
+      <p class="metric-label">Open orders</p>
+      <p class="metric-value">{{ loadingOrders ? '—' : (activeOrders | number) }}</p>
+      <p class="metric-note">Pending, ready, or picked up</p>
     </article>
-  </div>
 
-  <div class="dashboard-lower">
-    <article class="chart-panel">
+    <article class="metric-card metric-card--supplies">
+      <div class="metric-card__top">
+        <div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></div>
+        <span class="metric-tag">Inventory</span>
+      </div>
+      <p class="metric-label">Tracked supplies</p>
+      <p class="metric-value">{{ loadingInventory ? '—' : (trackedSupplyCount | number) }}</p>
+      <p class="metric-note">Materials in your inventory</p>
+    </article>
+  </section>
+
+  <div class="dashboard-analysis">
+    <section class="dashboard-panel chart-panel" aria-labelledby="orders-chart-heading">
       <div class="panel-header">
-        <div><h4>Orders over time</h4><p>Created in the last six months</p></div>
-        <span class="chart-total">{{ ordersThisMonth }} this month</span>
+        <div>
+          <p class="panel-kicker">Order volume</p>
+          <h2 id="orders-chart-heading">Order activity</h2>
+          <p>New orders by order date</p>
+        </div>
+        <span class="chart-range">Last 6 months</span>
       </div>
 
       <figure class="chart-figure" aria-labelledby="orders-chart-caption">
-        <div class="chart-grid" aria-hidden="true"></div>
-        <div class="chart-bars" aria-hidden="true">
-          <div class="month-bar" *ngFor="let month of monthBars">
-            <span class="month-count">{{ month.count }}</span>
-            <span class="bar" [style.height.%]="month.heightPercent"></span>
-            <span class="month-label">{{ month.label }}</span>
+        <div *ngIf="chartOrderCount > 0; else noOrderActivity" class="chart-plot">
+          <div class="chart-grid" aria-hidden="true"></div>
+          <div class="chart-bars" aria-hidden="true">
+            <div class="month-bar" *ngFor="let month of monthBars" [class.month-bar--current]="month.isCurrentMonth">
+              <span class="month-count">{{ month.count }}</span>
+              <span class="bar" [style.height.%]="month.heightPercent"></span>
+              <span class="month-label">{{ month.label }}</span>
+            </div>
           </div>
         </div>
         <figcaption id="orders-chart-caption" class="dashboard-visually-hidden">
@@ -69,32 +88,40 @@
           <span *ngFor="let month of monthBars">{{ month.label }}: {{ month.count }}. </span>
         </figcaption>
       </figure>
+      <ng-template #noOrderActivity>
+        <div class="chart-empty" role="status">
+          <span class="chart-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 3-4 3 2 5-7"/></svg></span>
+          <strong>{{ loadingOrders ? 'Loading order activity' : 'No order activity yet' }}</strong>
+          <span>{{ loadingOrders ? 'Your recent order history will appear here.' : 'Orders from the last six months will appear here.' }}</span>
+        </div>
+      </ng-template>
+    </section>
 
-      <p class="chart-note" *ngIf="loadingOrders">Loading order history...</p>
-    </article>
-
-    <aside class="stocks-panel" aria-labelledby="order-status-heading">
+    <aside class="dashboard-panel stocks-panel" aria-labelledby="order-status-heading">
       <div class="panel-header">
-        <div><h4 id="order-status-heading">Order status</h4><p>Current workload</p></div>
+        <div><p class="panel-kicker">Work in progress</p><h2 id="order-status-heading">Order status</h2><p>Current workload across all orders</p></div>
+        <a routerLink="/orders" class="panel-link">View orders <span aria-hidden="true">→</span></a>
       </div>
       <div class="status-summary-list">
         <div class="status-summary-row" *ngFor="let status of statusSummary">
           <div class="status-summary-label"><span>{{ status.label }}</span><strong>{{ status.count }}</strong></div>
-          <div class="status-track"><span [ngClass]="status.className" [style.width.%]="status.widthPercent"></span></div>
+          <div class="status-track" role="img" [attr.aria-label]="status.count + ' ' + status.label + ' orders'">
+            <span [ngClass]="status.className" [style.width.%]="status.widthPercent"></span>
+          </div>
         </div>
       </div>
     </aside>
   </div>
 
   <div class="dashboard-bottom-grid">
-    <section class="recent-orders-panel">
+    <section class="dashboard-panel recent-orders-panel" aria-labelledby="recent-orders-heading">
       <div class="panel-header">
-        <div><h4>Recent orders</h4><p>Latest records from your database</p></div>
+        <div><p class="panel-kicker">Customer work</p><h2 id="recent-orders-heading">Recent orders</h2><p>Latest updates from your order book</p></div>
         <a routerLink="/orders" class="panel-link">All orders <span aria-hidden="true">→</span></a>
       </div>
       <div class="recent-table-wrap">
         <table class="recent-table">
-          <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th><th>Price</th></tr></thead>
+          <thead><tr><th>Order</th><th>Customer</th><th>Order date</th><th>Status</th><th class="price-column">Total</th></tr></thead>
           <tbody>
             <tr *ngFor="let order of paginatedRecentOrders">
               <td><strong>#{{ order.orderId }}</strong></td>
@@ -103,7 +130,15 @@
               <td><span class="status-pill" [ngClass]="statusClass(order.status)">{{ order.status }}</span></td>
               <td>{{ order.price | number:'1.0-2' }} TND</td>
             </tr>
-            <tr *ngIf="!loadingOrders && recentOrders.length === 0"><td colspan="5" class="dashboard-empty">No orders in the database yet.</td></tr>
+            <tr *ngIf="!loadingOrders && !ordersError && recentOrders.length === 0">
+              <td colspan="5">
+                <div class="table-empty">
+                  <strong>No orders yet</strong>
+                  <span>Your new customer orders will appear here.</span>
+                  <a routerLink="/add-order">Create your first order <span aria-hidden="true">→</span></a>
+                </div>
+              </td>
+            </tr>
             <tr *ngIf="loadingOrders"><td colspan="5" class="dashboard-empty">Loading orders...</td></tr>
           </tbody>
         </table>
@@ -115,18 +150,23 @@
       </nav>
     </section>
 
-    <aside class="inventory-panel" aria-labelledby="inventory-summary-heading">
+    <aside class="dashboard-panel inventory-panel" aria-labelledby="inventory-summary-heading">
       <div class="panel-header">
-        <div><h4 id="inventory-summary-heading">Supplies on hand</h4><p>Current inventory</p></div>
+        <div><p class="panel-kicker">Materials</p><h2 id="inventory-summary-heading">Supplies on hand</h2><p>Items currently tracked</p></div>
         <a routerLink="/inventory" class="panel-link" aria-label="Open equipment inventory">View <span aria-hidden="true">→</span></a>
       </div>
-      <p *ngIf="inventoryError" class="dashboard-empty">{{ inventoryError }}</p>
+      <p *ngIf="inventoryError" class="dashboard-error" role="alert">{{ inventoryError }}</p>
       <div *ngFor="let item of inventoryItems" class="inventory-mini-row">
         <span class="inventory-mini-swatch" [style.backgroundColor]="item.color || '#197c70'"></span>
         <div class="inventory-mini-name"><strong>{{ item.name }}</strong><small>{{ item.category }}{{ item.color ? ' · ' + item.color : '' }}</small></div>
         <span class="inventory-mini-quantity">{{ item.quantity | number:'1.0-2' }} {{ item.unit }}</span>
       </div>
-      <p *ngIf="!loadingInventory && inventoryItems.length === 0 && !inventoryError" class="dashboard-empty">No supplies tracked yet.</p>
+      <div *ngIf="!loadingInventory && inventoryItems.length === 0 && !inventoryError" class="inventory-empty">
+        <span class="inventory-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>
+        <strong>No supplies tracked</strong>
+        <span>Add materials to keep an eye on studio stock.</span>
+        <a routerLink="/inventory">Open inventory <span aria-hidden="true">→</span></a>
+      </div>
       <p *ngIf="loadingInventory" class="dashboard-empty">Loading inventory...</p>
     </aside>
   </div>

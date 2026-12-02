@@ -2,7 +2,16 @@ import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, inject, OnInit } from '@angular/core';
 import { signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { NavigationStart, Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  NavigationStart,
+  Router,
+  RouterOutlet,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import { Auth } from '../../core/auth';
 import { InventoryService } from '../../core/inventory';
 import { OrderRecord, Orders } from '../../core/orders';
@@ -40,7 +49,7 @@ export class Shell implements OnInit {
   searchLoading = true;
   isNavigating = signal(false);
   darkMode = false;
-  private navigationTimer: ReturnType<typeof setTimeout> | null = null;
+  private navigationDelayTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
     // Start new browser sessions in light mode. A choice made with this
@@ -50,14 +59,21 @@ export class Shell implements OnInit {
     this.applyTheme();
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
-        if (this.navigationTimer) clearTimeout(this.navigationTimer);
-        this.isNavigating.set(true);
-        this.navigationTimer = setTimeout(() => {
-          this.isNavigating.set(false);
-          this.navigationTimer = null;
-        }, 1200);
+        if (this.navigationDelayTimer) clearTimeout(this.navigationDelayTimer);
+        this.isNavigating.set(false);
+        this.navigationDelayTimer = setTimeout(() => {
+          this.isNavigating.set(true);
+          this.navigationDelayTimer = null;
+        }, 160);
+      } else if (
+        event instanceof NavigationEnd ||
+        event instanceof NavigationCancel ||
+        event instanceof NavigationError
+      ) {
+        if (this.navigationDelayTimer) clearTimeout(this.navigationDelayTimer);
+        this.navigationDelayTimer = null;
+        this.isNavigating.set(false);
       }
-
     });
 
     let requestsComplete = 0;

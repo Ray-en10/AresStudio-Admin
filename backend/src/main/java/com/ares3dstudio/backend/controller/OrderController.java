@@ -96,7 +96,6 @@ public class OrderController {
                             ? updated.getItems().get(0).getModelUrl()
                             : updated.getOrderLink());
                     existing.setDescription(updated.getDescription());
-                        existing.setImageData(updated.getImageData());
                     existing.setPrice(updated.getPrice());
                     existing.setStatus(updated.getStatus());
                     return ResponseEntity.ok(orderRepository.save(existing));

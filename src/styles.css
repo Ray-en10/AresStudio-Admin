@@ -805,50 +805,94 @@ html.dark-theme .stock-page .card-actions button {
   inset: 0;
   z-index: 200;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 15px;
-  background: rgba(248, 250, 249, 0.95);
-  color: #174f47;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 34%, #246ca6 0%, #174e80 38%, #102d54 76%, #0c1e39 100%);
+  color: #f5faff;
   pointer-events: none;
 }
 
+.loading-panel {
+  width: min(320px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 28px 24px;
+  border: 1px solid rgba(198, 228, 255, 0.2);
+  border-radius: 18px;
+  background: rgba(12, 33, 58, 0.36);
+  box-shadow: 0 24px 70px rgba(2, 13, 35, 0.28);
+  backdrop-filter: blur(12px);
+}
+
 .loading-cube-stage {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   display: grid;
   place-items: center;
+  margin-bottom: 12px;
   perspective: 360px;
 }
 
 .loading-cube {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
   transform-style: preserve-3d;
-  animation: studio-cube-turn 1.5s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+  animation: studio-cube-turn 1.7s cubic-bezier(0.45, 0, 0.35, 1) infinite;
 }
 
 .cube-face {
   position: absolute;
   inset: 0;
-  border: 1.5px solid #14685e;
-  background: rgba(25, 124, 112, 0.11);
+  border: 1px solid #a8e1ff;
+  background: rgba(120, 196, 255, 0.14);
+  box-shadow: inset 0 0 16px rgba(120, 196, 255, 0.08);
 }
 
-.cube-face--front { transform: translateZ(21px); }
-.cube-face--back { transform: rotateY(180deg) translateZ(21px); }
-.cube-face--right { transform: rotateY(90deg) translateZ(21px); }
-.cube-face--left { transform: rotateY(-90deg) translateZ(21px); }
-.cube-face--top { transform: rotateX(90deg) translateZ(21px); }
-.cube-face--bottom { transform: rotateX(-90deg) translateZ(21px); }
+.cube-face--front { transform: translateZ(19px); }
+.cube-face--back { transform: rotateY(180deg) translateZ(19px); }
+.cube-face--right { transform: rotateY(90deg) translateZ(19px); }
+.cube-face--left { transform: rotateY(-90deg) translateZ(19px); }
+.cube-face--top { transform: rotateX(90deg) translateZ(19px); }
+.cube-face--bottom { transform: rotateX(-90deg) translateZ(19px); }
+
+.loading-brand {
+  margin-bottom: 7px;
+  color: #b8dafa;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
 
 .loading-caption {
-  animation: studio-loading-pulse 1.5s ease-in-out infinite;
+  color: #fff;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  animation: studio-loading-pulse 1.7s ease-in-out infinite;
+}
+
+.loading-indicator {
+  position: relative;
+  width: 56px;
+  height: 3px;
+  overflow: hidden;
+  margin-top: 17px;
+  border-radius: 4px;
+  background: rgba(210, 235, 255, 0.2);
+}
+
+.loading-indicator::after {
+  position: absolute;
+  inset: 0 auto 0 -45%;
+  width: 45%;
+  border-radius: inherit;
+  background: #a8e1ff;
+  content: '';
+  animation: studio-loading-progress 1.15s ease-in-out infinite;
 }
 
 @keyframes studio-cube-turn {
@@ -861,9 +905,14 @@ html.dark-theme .stock-page .card-actions button {
   50% { opacity: 0.55; }
 }
 
+@keyframes studio-loading-progress {
+  100% { transform: translateX(320%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loading-cube,
-  .loading-caption {
+  .loading-caption,
+  .loading-indicator::after {
     animation: none;
   }
 }

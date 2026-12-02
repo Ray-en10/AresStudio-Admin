@@ -111,17 +111,21 @@
       <router-outlet />
     </main>
   </div>
-  <div *ngIf="isNavigating()" class="route-loading-overlay" role="status" aria-live="polite">
-    <div class="loading-cube-stage" aria-hidden="true">
-      <div class="loading-cube">
-        <span class="cube-face cube-face--front"></span>
-        <span class="cube-face cube-face--back"></span>
-        <span class="cube-face cube-face--right"></span>
-        <span class="cube-face cube-face--left"></span>
-        <span class="cube-face cube-face--top"></span>
-        <span class="cube-face cube-face--bottom"></span>
+  <div *ngIf="isNavigating()" class="route-loading-overlay" role="status" aria-live="polite" aria-label="Preparing your workspace">
+    <div class="loading-panel">
+      <div class="loading-cube-stage" aria-hidden="true">
+        <div class="loading-cube">
+          <span class="cube-face cube-face--front"></span>
+          <span class="cube-face cube-face--back"></span>
+          <span class="cube-face cube-face--right"></span>
+          <span class="cube-face cube-face--left"></span>
+          <span class="cube-face cube-face--top"></span>
+          <span class="cube-face cube-face--bottom"></span>
+        </div>
       </div>
+      <span class="loading-brand">Ares 3D Studio</span>
+      <span class="loading-caption">Preparing your workspace</span>
+      <span class="loading-indicator" aria-hidden="true"></span>
     </div>
-    <span class="loading-caption">Loading Into Your World</span>
   </div>
 </div>

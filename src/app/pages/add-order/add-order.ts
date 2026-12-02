@@ -1,8 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, inject, OnInit } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, OnInit } from '@angular/core';
+import { AbstractControl, FormArray, FormBuilder, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { OrderLineRecord, OrderRecord, Orders as OrdersService } from '../../core/orders';
+
+const descriptionOrModelLinkRequired: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const description = String(control.get('description')?.value ?? '').trim();
+  const orderLines = control.get('orderLines');
+  const hasModelLink = orderLines instanceof FormArray && orderLines.controls.some(
+    (line) => String(line.get('modelUrl')?.value ?? '').trim().length > 0,
+  );
+
+  return description || hasModelLink ? null : { descriptionOrModelLinkRequired: true };
+};
 
 @Component({
   selector: 'app-add-order',
@@ -27,9 +37,8 @@ export class AddOrder implements OnInit {
     price: [0, [Validators.required, Validators.min(0)]],
     orderDate: [this.todayString(), Validators.required],
     orderLines: this.fb.array([this.createOrderLine()]),
-    imageData: this.fb.nonNullable.control<string[]>([]),
     status: ['Pending', Validators.required],
-  });
+  }, { validators: descriptionOrModelLinkRequired });
 
   get orderLines() {
     return this.orderForm.controls.orderLines;
@@ -57,70 +66,6 @@ export class AddOrder implements OnInit {
     if (this.orderLines.length > 1) this.orderLines.removeAt(index);
   }
 
-  onImageSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    if (!files.length) return;
-    files.forEach((file) => this.readImage(file));
-    input.value = '';
-  }
-
-  onImageDrop(event: DragEvent): void {
-    event.preventDefault();
-    Array.from(event.dataTransfer?.files ?? []).forEach((file) => this.readImage(file));
-  }
-
-  @HostListener('paste', ['$event'])
-  onPaste(event: ClipboardEvent): void {
-    Array.from(event.clipboardData?.files ?? []).forEach((file) => this.readImage(file));
-  }
-
-  private readImage(file: File): void {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
-      this.errorMessage = 'Choose a JPG, PNG, or WebP image up to 3 MB.';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const images = this.orderForm.controls.imageData.value;
-        this.orderForm.controls.imageData.setValue([...images, reader.result]);
-        this.errorMessage = '';
-      }
-    };
-    reader.onerror = () => this.errorMessage = 'Could not read this image. Try another file.';
-    reader.readAsDataURL(file);
-  }
-
-  onModelFileSelected(event: Event, index: number): void {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      this.errorMessage = 'Choose a model file up to 10 MB.';
-      input.value = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        this.orderLines.at(index).controls.modelUrl.setValue(reader.result);
-        this.errorMessage = '';
-      }
-    };
-    reader.onerror = () => this.errorMessage = 'Could not read this model file. Try another file.';
-    reader.readAsDataURL(file);
-    input.value = '';
-  }
-
-  removeImageAt(index: number, input: HTMLInputElement): void {
-    this.orderForm.controls.imageData.setValue(
-      this.orderForm.controls.imageData.value.filter((_, imageIndex) => imageIndex !== index),
-    );
-    input.value = '';
-  }
-
   submitOrder(): void {
     if (this.orderForm.invalid) {
       this.orderForm.markAllAsTouched();
@@ -128,10 +73,12 @@ export class AddOrder implements OnInit {
     }
 
     const value = this.orderForm.getRawValue();
-    const orderItems: OrderLineRecord[] = value.orderLines.map((line) => ({
-      modelUrl: line.modelUrl.trim(),
-      quantity: Number(line.quantity),
-    }));
+    const orderItems: OrderLineRecord[] = value.orderLines
+      .map((line) => ({
+        modelUrl: line.modelUrl.trim(),
+        quantity: Number(line.quantity),
+      }))
+      .filter((line) => line.modelUrl.length > 0);
     const newOrder: OrderRecord = {
       orderId: '',
       firstName: value.firstName,
@@ -143,7 +90,6 @@ export class AddOrder implements OnInit {
       orderDate: value.orderDate,
       orderLink: orderItems[0]?.modelUrl ?? '',
       orderItems,
-      imageData: value.imageData,
       status: 'Pending',
     };
 
@@ -164,7 +110,7 @@ export class AddOrder implements OnInit {
 
   private createOrderLine() {
     return this.fb.nonNullable.group({
-      modelUrl: ['', [Validators.required, Validators.pattern(/^(https?:\/\/|data:).+/i)]],
+      modelUrl: ['', [Validators.pattern(/^https?:\/\/\S+$/i)]],
       quantity: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
     });
   }

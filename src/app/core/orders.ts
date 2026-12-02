@@ -15,7 +15,6 @@ export interface OrderRecord {
   orderDate: string;
   orderLink: string;
   orderItems: OrderLineRecord[];
-  imageData: string[];
   status: string;
 }
 
@@ -36,8 +35,6 @@ interface ApiOrder {
   orderDate: string;
   orderLink: string | null;
   items?: OrderLineRecord[] | null;
-  imageData?: string | null;
-  imageDataList?: string[] | null;
   status: string;
 }
 
@@ -123,12 +120,13 @@ export class Orders {
       orderLink: order.orderLink ?? order.items?.[0]?.modelUrl ?? '',
       orderItems: order.items?.map((item) => ({ modelUrl: item.modelUrl, quantity: Number(item.quantity) })) ??
         (order.orderLink ? [{ modelUrl: order.orderLink, quantity: 1 }] : []),
-      imageData: order.imageDataList?.length ? order.imageDataList : (order.imageData ? [order.imageData] : []),
       status: this.fromApiStatus(order.status),
     };
   }
 
   private toApi(order: OrderRecord): Omit<ApiOrder, 'id'> {
+    const items = order.orderItems.filter((item) => item.modelUrl.trim().length > 0);
+
     return {
       orderId: order.orderId.trim() ? order.orderId : null,
       name: order.firstName,
@@ -138,10 +136,8 @@ export class Orders {
       description: order.description,
       price: order.price,
       orderDate: order.orderDate,
-      orderLink: order.orderItems[0]?.modelUrl ?? order.orderLink,
-      items: order.orderItems.map((item) => ({ modelUrl: item.modelUrl, quantity: item.quantity })),
-      imageData: order.imageData[0] || null,
-      imageDataList: order.imageData.length ? order.imageData : null,
+      orderLink: items[0]?.modelUrl ?? (order.orderLink.trim() || null),
+      items,
       status: this.toApiStatus(order.status),
     };
   }

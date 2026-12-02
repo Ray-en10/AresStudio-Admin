@@ -10,6 +10,7 @@ interface MonthBar {
   label: string;
   count: number;
   heightPercent: number;
+  isCurrentMonth: boolean;
 }
 
 interface StatusSummary {
@@ -31,14 +32,10 @@ export class Dashboard implements OnInit {
   private readonly inventoryService = inject(InventoryService);
   private readonly financeService = inject(FinanceService);
   financeSummary: FinanceSummary = this.financeService.getCachedSummary() ?? { income: 0, completedRevenue: 0, expenses: 0, balance: 0 };
-
-  get monthlyRevenue(): number {
-  return this.orders
-    .filter((order) => order.status === 'Completed')
-    .reduce((sum, order) => sum + order.price, 0);
-}
+  readonly today = new Date();
   ordersError = '';
   inventoryError = '';
+  loadingFinance = true;
   loadingOrders = true;
   loadingInventory = true;
   currentPage = 1;
@@ -47,7 +44,7 @@ export class Dashboard implements OnInit {
 
   ngOnInit(): void {
     this.ordersService.loadOrders().subscribe({
-      next: () => { this.loadingOrders = false; this.financeSummary = { ...this.financeSummary, completedRevenue: this.monthlyRevenue }; },
+      next: () => this.loadingOrders = false,
       error: () => {
         this.loadingOrders = false;
         this.ordersError = 'Orders could not be loaded from the database.';
@@ -63,8 +60,14 @@ export class Dashboard implements OnInit {
     });
 
     this.financeService.getSummary().subscribe({
-      next: (summary) => this.financeSummary = summary,
-      error: () => this.financeSummary = { income: 0, completedRevenue: 0, expenses: 0, balance: 0 },
+      next: (summary) => {
+        this.financeSummary = summary;
+        this.loadingFinance = false;
+      },
+      error: () => {
+        this.financeSummary = { income: 0, completedRevenue: 0, expenses: 0, balance: 0 };
+        this.loadingFinance = false;
+      },
     });
   }
 
@@ -80,8 +83,16 @@ export class Dashboard implements OnInit {
     return this.inventoryService.getItems().slice(0, 5);
   }
 
+  get trackedSupplyCount(): number {
+    return this.inventoryService.getItems().length;
+  }
+
   get totalOrders(): number {
     return this.orders.length;
+  }
+
+  get chartOrderCount(): number {
+    return this.monthBars.reduce((total, month) => total + month.count, 0);
   }
 
   get activeOrders(): number {
@@ -119,6 +130,7 @@ export class Dashboard implements OnInit {
       return {
         label: new Intl.DateTimeFormat('en', { month: 'short' }).format(date),
         count: this.orders.filter((order) => order.orderDate?.slice(0, 7) === key).length,
+        isCurrentMonth: date.getFullYear() === currentDate.getFullYear() && date.getMonth() === currentDate.getMonth(),
       };
     });
     const maxCount = Math.max(1, ...months.map((month) => month.count));
